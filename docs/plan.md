@@ -1,6 +1,6 @@
 # TimeTrack — Phased Rollout Plan
 
-**Status:** Working plan, updated 3 November 2026. **Release 1 (stand-alone) is built and its real-use month has started** (version 0.0.3, a pre-release on GitHub). From 3 November to about 3 December 2026 Baden records all his time in TimeTrack instead of the Google Doc, and Doug and Steffen use the same build from the quick-start guide. Feedback is collected as the month unfolds. The sync spike and release 2 have not started. Section 10 records what has been delivered.
+**Status:** Working plan, updated 1 December 2026. **Release 1 (stand-alone) is built and its real-use month has started** (version 0.0.3, a pre-release on GitHub). From 3 November to about 3 December 2026 Baden records all his time in TimeTrack instead of the Google Doc, and Doug and Steffen use the same build from the quick-start guide. Feedback is collected as the month unfolds. The sync spike and release 2 have not started. Section 10 records what has been delivered.
 **Inputs:** [README.md](../README.md) (Concept v2), [architecture.md](architecture.md), and the scoping answers of 2 November 2026 (section 1).
 **Sizes** are relative (S, M, L, XL), not durations. No date or team size has been given, so this plan sequences by dependency and value. Turning sizes into a calendar needs the answer to open decision 8.
 
@@ -308,6 +308,7 @@ Releases are pre-releases on GitHub, built on Apple Silicon Macs and signed ad h
 | 0.0.1 | 3 Nov 2026 | The first complete stand-alone build: clients, projects, categories (optional on an entry); a dashboard of project cards and a project page; entries by start and end, timer or duration; midnight split with time zones; menu-bar timer and Cmd+Shift+T, kept in step with the window; week view, search, history; monthly summary; backup and restore with a reminder; date and time formats and checks on leaving a field; light and dark themes; keyboard use; no network use. |
 | 0.0.2 | 3 Nov 2026 | German interface (informal), a language setting, the About screen, an icon with transparent corners. |
 | 0.0.3 | 3 Nov 2026 | Notes added while a timer runs (bullet points of the entry); descriptions typed a line at a time; category defaults to the last used; colors for clients and projects; end times up to 15 minutes ahead; duration shorthand (`:45`, `.75`, `1h30`); tidier lists (no Tags column, tags after the description, "Time" header) and form controls of one height. |
+| 0.0.4 | 1 Dec 2026 | From the first month of real use: the future allowance for entries is a setting (default 15 minutes); a prompt when the computer's time zone differs from the stored one; the entry form's date is "Today" until a date is typed, so a form left open overnight is never a day behind. |
 
 **Added beyond the original R1 scope, from testing feedback:** the dashboard and project page, an optional category, running notes with bullet descriptions, colors, the 15-minute allowance, duration and date and time shorthand with checks on leaving a field, German, the About screen, the CI change, and a quick-start guide.
 
