@@ -48,6 +48,8 @@ pub enum AppError {
     UnsupportedLanguage,
     #[error("invalid month")]
     InvalidMonth,
+    #[error("invalid setting")]
+    InvalidSetting,
     #[error("unknown command")]
     UnknownCommand,
     #[error("invalid arguments")]
@@ -77,6 +79,7 @@ impl AppError {
             AppError::NothingToRepeat => "nothing_to_repeat",
             AppError::UnsupportedLanguage => "unsupported_language",
             AppError::InvalidMonth => "invalid_month",
+            AppError::InvalidSetting => "invalid_setting",
             AppError::UnknownCommand => "unknown_command",
             AppError::InvalidArguments => "invalid_arguments",
         }

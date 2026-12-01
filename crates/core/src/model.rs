@@ -103,6 +103,13 @@ pub struct Settings {
     /// Days without a backup before the reminder appears.
     #[serde(default = "default_backup_reminder_days")]
     pub backup_reminder_days: u32,
+    /// How many minutes ahead of the clock an entry may end (0 for none).
+    #[serde(default = "default_future_allowance_minutes")]
+    pub future_allowance_minutes: u32,
+}
+
+fn default_future_allowance_minutes() -> u32 {
+    crate::time::DEFAULT_FUTURE_ALLOWANCE_MINUTES
 }
 
 fn default_backup_reminder_days() -> u32 {
