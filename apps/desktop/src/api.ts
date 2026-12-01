@@ -32,6 +32,7 @@ export interface Settings {
   theme: "system" | "light" | "dark";
   entry_window_days: number;
   backup_reminder_days: number;
+  future_allowance_minutes: number;
 }
 export interface TimeEntry {
   project_id: Id;

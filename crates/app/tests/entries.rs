@@ -758,3 +758,43 @@ fn clients_and_projects_can_have_a_color() {
     let parsed: timetrack_core::model::Client = serde_json::from_value(old).unwrap();
     assert!(parsed.color.is_none());
 }
+
+#[test]
+fn the_future_allowance_is_a_setting() {
+    // "Now" is 13:00 in Berlin.
+    let mut f = fixture();
+    let mut settings: timetrack_core::model::Settings =
+        serde_json::from_value(f.app.state().unwrap().settings.payload).unwrap();
+    assert_eq!(settings.future_allowance_minutes, 15);
+
+    settings.future_allowance_minutes = 0;
+    f.app.update_settings(settings.clone()).unwrap();
+    let n = interval(&f, "2026-12-01", "12:00", "13:01");
+    assert_eq!(f.app.create_entry(n).unwrap_err().code(), "entry_in_future");
+    let n = interval(&f, "2026-12-01", "12:00", "13:00");
+    f.app.create_entry(n).unwrap();
+
+    settings.future_allowance_minutes = 45;
+    f.app.update_settings(settings.clone()).unwrap();
+    let n = interval(&f, "2026-12-01", "12:30", "13:45");
+    f.app.create_entry(n).unwrap();
+    let n = interval(&f, "2026-12-01", "12:30", "13:46");
+    assert_eq!(f.app.create_entry(n).unwrap_err().code(), "entry_in_future");
+
+    settings.future_allowance_minutes = 121;
+    assert_eq!(
+        f.app.update_settings(settings).unwrap_err().code(),
+        "invalid_setting"
+    );
+}
+
+#[test]
+fn settings_saved_before_the_allowance_existed_get_the_default() {
+    let f = fixture();
+    let mut old = f.app.state().unwrap().settings.payload;
+    old.as_object_mut()
+        .unwrap()
+        .remove("future_allowance_minutes");
+    let parsed: timetrack_core::model::Settings = serde_json::from_value(old).unwrap();
+    assert_eq!(parsed.future_allowance_minutes, 15);
+}

@@ -156,6 +156,9 @@ impl<S: Store> App<S> {
         new.timezone
             .parse::<Tz>()
             .map_err(|_| AppError::UnknownTimeZone)?;
+        if new.future_allowance_minutes > timetrack_core::time::MAX_FUTURE_ALLOWANCE_MINUTES {
+            return Err(AppError::InvalidSetting);
+        }
         if !timetrack_core::i18n::is_supported(&new.language) {
             return Err(AppError::UnsupportedLanguage);
         }
@@ -385,6 +388,7 @@ fn bootstrap<S: Store>(
                 theme: Theme::System,
                 entry_window_days: 60,
                 backup_reminder_days: 7,
+                future_allowance_minutes: timetrack_core::time::DEFAULT_FUTURE_ALLOWANCE_MINUTES,
             };
             let (rec, hist) = Record::create(
                 &ids,

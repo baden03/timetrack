@@ -3,7 +3,7 @@ import { call, type SavedEntry, type Suggestion, type Timing } from "../api";
 import type { Data } from "../App";
 import { ErrorLine, errorText } from "./Errors";
 import { t, tError } from "../i18n";
-import { displayDate, formatClock, parseClock, parseDate, parseDuration } from "../time";
+import { formatClock, parseClock, parseDate, parseDuration, todayIn } from "../time";
 import { composeDescription } from "../description";
 import { DateInput, DurationInput, TimeInput } from "./FormatInputs";
 
@@ -28,8 +28,13 @@ export function EntryForm({
   const [categoryId, setCategoryId] = useState("");
   const [mode, setMode] = useState<"interval" | "duration">("interval");
   // The date and times are kept as typed and read when the form is submitted.
-  const [dateText, setDateText] = useState(displayDate(today, settings.date_format));
-  const date = parseDate(dateText, settings.date_format);
+  // An empty date means "today", worked out when the entry is saved, so a form
+  // left open overnight never carries yesterday's date. Typing a date (for a
+  // past day) replaces it.
+  const [dateText, setDateText] = useState("");
+  const dateOrToday = (text: string, fallback: string) =>
+    text.trim() === "" ? fallback : parseDate(text, settings.date_format);
+  const date = dateOrToday(dateText, today);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [duration, setDuration] = useState("");
@@ -68,6 +73,7 @@ export function EntryForm({
   if (projects.length === 0) return <p className="muted">{t("ui.entries.need_project")}</p>;
 
   const submit = async () => {
+    const date = dateOrToday(dateText, todayIn(settings.timezone));
     if (date === null) return setError(tError("invalid_date_time"));
     let timing: Timing;
     if (mode === "interval") {
@@ -98,8 +104,9 @@ export function EntryForm({
       setTags("");
       setEnd("");
       setDuration("");
+      setDateText("");
       await onSaved();
-      await suggestFor(projectId, date);
+      await suggestFor(projectId, todayIn(settings.timezone));
       (firstField.current ?? categoryField.current)?.focus();
     } catch (e) {
       // A failed save keeps what was typed (concept §8.7).
@@ -147,7 +154,12 @@ export function EntryForm({
         </label>
         <label>
           {t("ui.entries.date")}
-          <DateInput value={dateText} format={settings.date_format} onChange={setDateText} />
+          <DateInput
+            value={dateText}
+            format={settings.date_format}
+            placeholder={t("ui.entries.today")}
+            onChange={setDateText}
+          />
         </label>
         <label>
           {t("ui.entries.mode")}

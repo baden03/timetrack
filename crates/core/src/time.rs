@@ -7,9 +7,11 @@ use chrono_tz::Tz;
 use serde::{Deserialize, Serialize};
 
 pub const MAX_INTERVAL_MINUTES: i64 = 24 * 60;
-/// An entry may end this far ahead of the clock, so that a time can be
-/// rounded up (14:27 to 14:30) (concept §8.3).
-pub const FUTURE_TOLERANCE_MINUTES: i64 = 15;
+/// The default for how far ahead of the clock an entry may end, so that a time
+/// can be rounded up (14:27 to 14:30) (concept §8.3). The person can change it
+/// in the settings, up to `MAX_FUTURE_ALLOWANCE_MINUTES`.
+pub const DEFAULT_FUTURE_ALLOWANCE_MINUTES: u32 = 15;
+pub const MAX_FUTURE_ALLOWANCE_MINUTES: u32 = 120;
 const MIN_OFFSET_MINUTES: i32 = -12 * 60;
 const MAX_OFFSET_MINUTES: i32 = 14 * 60;
 
@@ -89,11 +91,12 @@ pub fn parse_hhmm(text: &str) -> Option<i64> {
 }
 
 /// Validates an interval entry. `now` is the device clock; the end may be up
-/// to `FUTURE_TOLERANCE_MINUTES` after it.
+/// to `future_allowance_minutes` after it.
 pub fn validate_interval(
     start: DateTime<Utc>,
     end: DateTime<Utc>,
     now: DateTime<Utc>,
+    future_allowance_minutes: u32,
 ) -> Result<i64, TimeError> {
     if end <= start {
         return Err(TimeError::EndNotAfterStart);
@@ -105,7 +108,7 @@ pub fn validate_interval(
     if end - start > Duration::hours(24) {
         return Err(TimeError::TooLong);
     }
-    if end > now + Duration::minutes(FUTURE_TOLERANCE_MINUTES) {
+    if end > now + Duration::minutes(i64::from(future_allowance_minutes)) {
         return Err(TimeError::InFuture);
     }
     Ok(minutes)
@@ -455,7 +458,13 @@ mod tests {
     #[test]
     fn fixture_invalid_entries() {
         for c in fixtures().invalid {
-            let err = validate_interval(utc(&c.start), utc(&c.end), utc(&c.now)).unwrap_err();
+            let err = validate_interval(
+                utc(&c.start),
+                utc(&c.end),
+                utc(&c.now),
+                DEFAULT_FUTURE_ALLOWANCE_MINUTES,
+            )
+            .unwrap_err();
             assert_eq!(err.code(), c.code, "{}", c.name);
         }
     }
@@ -466,16 +475,37 @@ mod tests {
         let start = utc("2026-11-02T13:00:00Z");
         // Rounding 14:27 up to 14:30 (3 minutes ahead) and the 15 minute limit itself.
         assert_eq!(
-            validate_interval(start, utc("2026-11-02T14:30:00Z"), now),
+            validate_interval(start, utc("2026-11-02T14:30:00Z"), now, 15),
             Ok(90)
         );
         assert_eq!(
-            validate_interval(start, utc("2026-11-02T14:42:00Z"), now),
+            validate_interval(start, utc("2026-11-02T14:42:00Z"), now, 15),
             Ok(102)
         );
         assert_eq!(
-            validate_interval(start, utc("2026-11-02T14:43:00Z"), now),
+            validate_interval(start, utc("2026-11-02T14:43:00Z"), now, 15),
             Err(TimeError::InFuture)
+        );
+    }
+
+    #[test]
+    fn the_future_allowance_is_a_parameter() {
+        let now = utc("2026-11-02T14:27:00Z");
+        let start = utc("2026-11-02T13:00:00Z");
+        let end = utc("2026-11-02T14:43:00Z"); // 16 minutes ahead
+        assert_eq!(
+            validate_interval(start, end, now, 15),
+            Err(TimeError::InFuture)
+        );
+        assert_eq!(validate_interval(start, end, now, 16), Ok(103));
+        // 0 means no time ahead of the clock at all.
+        assert_eq!(
+            validate_interval(start, utc("2026-11-02T14:28:00Z"), now, 0),
+            Err(TimeError::InFuture)
+        );
+        assert_eq!(
+            validate_interval(start, utc("2026-11-02T14:27:00Z"), now, 0),
+            Ok(87)
         );
     }
 

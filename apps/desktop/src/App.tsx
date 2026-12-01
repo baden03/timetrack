@@ -18,6 +18,7 @@ import { ProjectPage } from "./pages/ProjectPage";
 import { AboutPage } from "./pages/AboutPage";
 import { SearchPage } from "./pages/SearchPage";
 import { BackupReminder } from "./components/BackupReminder";
+import { ZoneChange } from "./components/ZoneChange";
 import { TimerBar } from "./components/TimerBar";
 import { SummaryPage } from "./pages/SummaryPage";
 import { SetupPage } from "./pages/SetupPage";
@@ -116,6 +117,7 @@ export function App() {
         ))}
       </nav>
       <main id="main" tabIndex={-1}>
+        <ZoneChange data={data} reload={reload} />
         <BackupReminder data={data} reload={reload} />
         <TimerBar
           data={data}

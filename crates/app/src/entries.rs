@@ -322,7 +322,8 @@ impl<S: Store> App<S> {
         end_at: DateTime<Utc>,
         zone: Tz,
     ) -> Result<Vec<Spec>> {
-        validate_interval(start_at, end_at, self.now())?;
+        let allowance = self.settings_value()?.future_allowance_minutes;
+        validate_interval(start_at, end_at, self.now(), allowance)?;
         let pieces = split_at_midnight(start_at, end_at, zone)?;
         check_split_group(&pieces)?;
         Ok(pieces

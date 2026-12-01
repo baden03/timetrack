@@ -59,11 +59,15 @@ function TextField({
 }
 
 /** A date field in the date format chosen in Settings. */
-export function DateInput({ format, ...props }: Common & { format: string }) {
+export function DateInput({
+  format,
+  placeholder,
+  ...props
+}: Common & { format: string; placeholder?: string }) {
   return (
     <TextField
       {...props}
-      placeholder={format}
+      placeholder={placeholder ?? format}
       hint={t("ui.format.date_hint", { format })}
       tidy={(text) => {
         const iso = parseDate(text, format);

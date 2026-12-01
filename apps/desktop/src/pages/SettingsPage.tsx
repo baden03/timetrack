@@ -87,6 +87,18 @@ export function SettingsPage({ data, reload }: { data: Data; reload: () => Promi
         />
       </label>
       <label>
+        {t("ui.settings.future_allowance")}
+        <input
+          type="number"
+          min={0}
+          max={120}
+          value={s.future_allowance_minutes}
+          onChange={(e) =>
+            set("future_allowance_minutes", Math.min(120, Math.max(0, Math.trunc(Number(e.target.value)) || 0)))
+          }
+        />
+      </label>
+      <label>
         {t("ui.settings.language")}
         <select value={s.language} onChange={(e) => set("language", e.target.value)}>
           {LANGUAGES.map((l) => (
